@@ -20,8 +20,8 @@ fn show_startup_error() {
     unsafe {
         if wry::webview_version().is_err() {
             let answer = MessageBoxW(null_mut(),
-                w!("Hushpop needs the Microsoft Edge WebView2 Runtime. Open Microsoft's download page? After installation, launch Hushpop again."),
-                w!("Hushpop"), MB_YESNO | MB_ICONINFORMATION);
+                w!("Interrupted needs the Microsoft Edge WebView2 Runtime. Open Microsoft's download page? After installation, launch Interrupted again."),
+                w!("Interrupted"), MB_YESNO | MB_ICONINFORMATION);
             if answer == IDYES {
                 ShellExecuteW(
                     null_mut(),
@@ -33,7 +33,7 @@ fn show_startup_error() {
                 );
             }
         } else {
-            MessageBoxW(null_mut(), w!("Hushpop could not start WebView2. Check that your local app data folder is writable and try again."), w!("Hushpop"), MB_OK | MB_ICONERROR);
+            MessageBoxW(null_mut(), w!("Interrupted could not start WebView2. Check that your local app data folder is writable and try again."), w!("Interrupted"), MB_OK | MB_ICONERROR);
         }
     }
 }
@@ -54,21 +54,36 @@ fn main() {
     let builder = builder.with_window_icon(Icon::from_resource(1, None).ok());
     let window = builder
         .with_theme(Some(tao::window::Theme::Dark))
-        .with_title("Hushpop")
+        .with_title("Interrupted")
         .with_inner_size(LogicalSize::new(1170., 878.))
         .with_min_inner_size(LogicalSize::new(430., 480.))
         .build(&events)
         .unwrap();
     #[cfg(all(windows, not(feature = "smoke")))]
-    let dir = std::path::PathBuf::from(std::env::var_os("LOCALAPPDATA").unwrap()).join("Hushpop");
+    let dir =
+        std::path::PathBuf::from(std::env::var_os("LOCALAPPDATA").unwrap()).join("Interrupted");
     #[cfg(all(not(windows), not(feature = "smoke")))]
     let dir = std::path::PathBuf::from(std::env::var_os("HOME").unwrap()).join(
         if cfg!(target_os = "macos") {
-            "Library/Application Support/Hushpop"
+            "Library/Application Support/Interrupted"
         } else {
-            ".local/share/hushpop"
+            ".local/share/interrupted"
         },
     );
+    // Retain the old browser profile when upgrading, without moving user files.
+    #[cfg(not(feature = "smoke"))]
+    let dir = {
+        let legacy = dir.with_file_name(if cfg!(target_os = "linux") {
+            "hushpop"
+        } else {
+            "Hushpop"
+        });
+        if !dir.exists() && legacy.is_dir() {
+            legacy
+        } else {
+            dir
+        }
+    };
     #[cfg(feature = "smoke")]
     let dir = std::env::current_dir()
         .unwrap()
@@ -87,6 +102,7 @@ fn main() {
     });
     #[cfg(feature = "smoke")]
     let builder = builder.with_initialization_script(include_str!("../smoke.js"));
+    // Keep the original origin so IndexedDB and settings remain accessible.
     let builder = builder
         .with_autoplay(true)
         .with_custom_protocol("hush".into(), |_, req| {
@@ -144,7 +160,7 @@ fn main() {
     let view = match result {
         Ok(view) => view,
         Err(err) => {
-            eprintln!("Hushpop: {err}");
+            eprintln!("Interrupted: {err}");
             #[cfg(windows)]
             show_startup_error();
             return;

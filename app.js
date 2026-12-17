@@ -135,7 +135,7 @@ function insert(record,buffer){
  button.onclick=()=>card.voices.size?stop(card):play(card,true)
  remove.title='Remove '+name
  remove.onclick=async()=>{
- if(!confirm('Remove “'+name+'” from Hushpop? Your original file will stay on disk.'))return
+ if(!confirm('Remove “'+name+'” from Interrupted? Your original file will stay on disk.'))return
  try{await writeRecord(record,true);stop(card);selected.delete(id);cards.delete(id);el.remove();refresh()}
  catch{toast('Could not remove this sound.')}
  }
@@ -227,6 +227,7 @@ $('#importer').onsubmit=async e=>{
  }catch{$('#error').textContent='Unable to read this audio file. Try a WAV or MP3.'}
  finally{save.disabled=$('#browse').disabled=$('#cancel').disabled=false;modal.oncancel=null}
 }
+// Keep the existing database key to retain imports across upgrades.
 const request=indexedDB.open('Hushpop',1)
 request.onupgradeneeded=()=>request.result.createObjectStore('sounds',{keyPath:'id'})
 request.onerror=()=>toast('Unable to open the local library.')

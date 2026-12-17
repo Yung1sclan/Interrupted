@@ -3,8 +3,8 @@ fn main() {
     if env::var("CARGO_CFG_TARGET_OS").as_deref() != Ok("windows") {
         return;
     }
-    println!("cargo:rerun-if-changed=hush.ico");
-    println!("cargo:rerun-if-changed=hush.rc");
+    println!("cargo:rerun-if-changed=interrupted.ico");
+    println!("cargo:rerun-if-changed=interrupted.rc");
     let sdk = PathBuf::from(env::var_os("ProgramFiles(x86)").unwrap()).join("Windows Kits/10/bin");
     let rc = std::fs::read_dir(sdk)
         .unwrap()
@@ -13,8 +13,8 @@ fn main() {
         .filter(|p| p.exists())
         .max()
         .expect("Windows SDK required");
-    let res = PathBuf::from(env::var_os("OUT_DIR").unwrap()).join("hush.res");
-    let mut input = PathBuf::from("hush.rc");
+    let res = PathBuf::from(env::var_os("OUT_DIR").unwrap()).join("interrupted.res");
+    let mut input = PathBuf::from("interrupted.rc");
     if env::var_os("CARGO_FEATURE_BUNDLED").is_some() {
         println!("cargo:rerun-if-changed=target/runtime.cab");
         let mut source = std::fs::read_to_string(&input).unwrap();

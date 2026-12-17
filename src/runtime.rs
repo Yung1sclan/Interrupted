@@ -90,7 +90,7 @@ pub fn prepare() -> io::Result<()> {
     let base = PathBuf::from(
         env::var_os("LOCALAPPDATA").ok_or_else(|| io::Error::other("Missing local app data"))?,
     )
-    .join("HushpopRuntime");
+    .join("InterruptedRuntime");
     let dest = base.join(VERSION);
     if !dest.join("msedgewebview2.exe").is_file() {
         fs::create_dir_all(&base)?;
@@ -119,7 +119,7 @@ pub fn report(error: io::Error) {
         MessageBoxW(
             null_mut(),
             message.as_ptr(),
-            windows_sys::core::w!("Hushpop"),
+            windows_sys::core::w!("Interrupted"),
             MB_OK | MB_ICONERROR,
         );
     }

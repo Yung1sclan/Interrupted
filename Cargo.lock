@@ -3,8 +3,8 @@
 version = 4
 
 [[package]]
-name = "Hushpop"
-version = "0.2.0"
+name = "Interrupted"
+version = "0.3.0"
 dependencies = [
  "tao",
  "windows-sys 0.61.2",

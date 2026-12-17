@@ -39,9 +39,9 @@ jobs:
       - name: Check installed Linux package
         if: runner.os == 'Linux'
         run: |
-          sudo apt-get install -y ./dist/Hushpop-Linux-amd64.deb
-          cmp target/release/Hushpop /usr/bin/hushpop
-          ldd /usr/bin/hushpop | tee target/dependencies.txt
+          sudo apt-get install -y ./dist/Interrupted-Linux-amd64.deb
+          cmp target/release/Interrupted /usr/bin/interrupted
+          ldd /usr/bin/interrupted | tee target/dependencies.txt
           ! grep -q 'not found' target/dependencies.txt
       - name: Test playback and persistence
         shell: bash
@@ -51,9 +51,9 @@ jobs:
             echo pending > target/smoke.txt
             if [[ "$RUNNER_OS" == Linux ]]; then
               pulseaudio --start
-              WEBKIT_DISABLE_DMABUF_RENDERER=1 timeout 90 xvfb-run -a target/release/Hushpop || cat target/smoke.txt
+              WEBKIT_DISABLE_DMABUF_RENDERER=1 timeout 90 xvfb-run -a target/release/Interrupted || cat target/smoke.txt
             else
-              python3 -c "import subprocess;subprocess.run(['target/release/Hushpop'],timeout=60,check=True)"
+              python3 -c "import subprocess;subprocess.run(['target/release/Interrupted'],timeout=60,check=True)"
             fi
             cat target/smoke.txt
             grep -q '^RESULT PASS' target/smoke.txt
@@ -61,6 +61,6 @@ jobs:
           grep -q 'restored=true' target/smoke.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: Hushpop-${{ runner.os }}
+          name: Interrupted-${{ runner.os }}
           path: dist/*
           if-no-files-found: error
