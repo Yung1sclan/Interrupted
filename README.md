@@ -1,6 +1,6 @@
 <h1 align="center">Hushpop</h1>
 
-<p align="center">An hour of silence, occasionally interrupted by your own sounds.</p>
+<p align="center">Hushpop is inspired by the “Silence for one hour occasionally interrupted by ___” genre of YouTube videos. It brings that same unpredictable experience to your desktop, giving you complete control over the sounds, frequency, and randomness of each interruption.</p>
 
 <p align="center">
   <a href="https://github.com/Yung1sclan/Hushpop/releases/latest/download/Hushpop.exe"><img src="docs/download.svg" width="312" alt="Download the latest Hushpop.exe for Windows x64"></a>
