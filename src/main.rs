@@ -9,6 +9,7 @@ use tao::{
 };
 use wry::{http::Response, WebContext, WebViewBuilder};
 
+#[cfg(windows)]
 fn show_startup_error() {
     use std::ptr::null_mut;
     use windows_sys::{
@@ -38,22 +39,34 @@ fn show_startup_error() {
 }
 
 fn main() {
+    #[cfg(windows)]
     use tao::{platform::windows::IconExtWindows, window::Icon};
     let events = EventLoop::new();
-    let window = WindowBuilder::new()
-        .with_window_icon(Icon::from_resource(1, None).ok())
+    let builder = WindowBuilder::new();
+    #[cfg(windows)]
+    let builder = builder.with_window_icon(Icon::from_resource(1, None).ok());
+    let window = builder
         .with_theme(Some(tao::window::Theme::Dark))
         .with_title("Hushpop")
         .with_inner_size(LogicalSize::new(1170., 878.))
         .with_min_inner_size(LogicalSize::new(430., 480.))
         .build(&events)
         .unwrap();
-    #[cfg(not(feature = "smoke"))]
+    #[cfg(all(windows, not(feature = "smoke")))]
     let dir = std::path::PathBuf::from(std::env::var_os("LOCALAPPDATA").unwrap()).join("Hushpop");
+    #[cfg(all(not(windows), not(feature = "smoke")))]
+    let dir = std::path::PathBuf::from(std::env::var_os("HOME").unwrap()).join(
+        if cfg!(target_os = "macos") {
+            "Library/Application Support/Hushpop"
+        } else {
+            ".local/share/hushpop"
+        },
+    );
     #[cfg(feature = "smoke")]
     let dir = std::env::current_dir()
         .unwrap()
         .join("target/roll-test-profile");
+    std::fs::create_dir_all(&dir).unwrap();
     let mut context = WebContext::new(Some(dir));
     let active = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
     let flag = active.clone();
@@ -67,11 +80,12 @@ fn main() {
     });
     #[cfg(feature = "smoke")]
     let builder = builder.with_initialization_script(include_str!("../smoke.js"));
-    let Ok(view) = builder
+    let builder = builder
+        .with_autoplay(true)
         .with_custom_protocol("hush".into(), |_, req| {
             let path = req.uri().path();
             let (mime, data): (_, Cow<'static, [u8]>) = match path {
-                "/" => (
+                "" | "/" => (
                     "text/html; charset=utf-8",
                     Cow::Borrowed(include_bytes!("../index.html")),
                 ),
@@ -111,11 +125,23 @@ fn main() {
                 .body(data)
                 .unwrap()
         })
-        .with_url("hush://localhost")
-        .build(&window)
-    else {
-        show_startup_error();
-        return;
+        .with_url("hush://localhost/");
+    #[cfg(target_os = "linux")]
+    let result = {
+        use tao::platform::unix::WindowExtUnix;
+        use wry::WebViewBuilderExtUnix;
+        builder.build_gtk(window.default_vbox().unwrap())
+    };
+    #[cfg(not(target_os = "linux"))]
+    let result = builder.build(&window);
+    let view = match result {
+        Ok(view) => view,
+        Err(err) => {
+            eprintln!("Hushpop: {err}");
+            #[cfg(windows)]
+            show_startup_error();
+            return;
+        }
     };
     // Native clock keeps the session moving when background web timers are throttled.
     let proxy = events.create_proxy();

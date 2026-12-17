@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Hushpop
+Exec=hushpop
+Icon=hushpop
+Terminal=false
+Categories=AudioVideo;Audio;
