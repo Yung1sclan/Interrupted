@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, macos-15]
+        os: [ubuntu-24.04, macos-15-intel]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 35
     env:
@@ -33,8 +33,8 @@ jobs:
             target/release
             target/x86_64-apple-darwin
             target/aarch64-apple-darwin
-          key: desktop-${{ runner.os }}-${{ hashFiles('Cargo.lock') }}-${{ github.sha }}
-          restore-keys: desktop-${{ runner.os }}-${{ hashFiles('Cargo.lock') }}-
+          key: desktop-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('Cargo.lock') }}-${{ github.sha }}
+          restore-keys: desktop-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('Cargo.lock') }}-
       - run: bash packaging/desktop.sh
       - name: Check installed Linux package
         if: runner.os == 'Linux'
