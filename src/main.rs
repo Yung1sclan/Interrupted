@@ -38,7 +38,14 @@ fn show_startup_error() {
     }
 }
 
+#[cfg(all(windows, feature = "bundled"))]
+mod runtime;
 fn main() {
+    #[cfg(all(windows, feature = "bundled"))]
+    if let Err(error) = runtime::prepare() {
+        runtime::report(error);
+        return;
+    }
     #[cfg(windows)]
     use tao::{platform::windows::IconExtWindows, window::Icon};
     let events = EventLoop::new();

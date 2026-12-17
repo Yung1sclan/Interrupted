@@ -30,7 +30,7 @@ if(!restored){
  check(!modal.open,'save '+$('#error').textContent)
  }
 }
-check([...document.querySelectorAll('.title')].map(t=>t.textContent).join()==='alpha,Zulu','order')
+check([...document.querySelectorAll('.title')].map(t=>t.textContent).join()==='alpha,Zulu','order '+JSON.stringify([...document.querySelectorAll('.title')].map(t=>t.textContent))+' '+navigator.language)
 check($('#grid').lastElementChild.id==='add','add tile')
 $('#clear').click();$('#all').click()
 check(selected.size===2&&interval.options.length===60&&odds.options.length===10,'controls')

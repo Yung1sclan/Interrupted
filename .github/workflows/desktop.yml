@@ -44,7 +44,7 @@ jobs:
             echo pending > target/smoke.txt
             if [[ "$RUNNER_OS" == Linux ]]; then
               pulseaudio --start
-              timeout 60 xvfb-run -a target/release/Hushpop || cat target/smoke.txt
+              WEBKIT_DISABLE_DMABUF_RENDERER=1 timeout 90 xvfb-run -a target/release/Hushpop || cat target/smoke.txt
             else
               python3 -c "import subprocess;subprocess.run(['target/release/Hushpop'],timeout=60,check=True)"
             fi

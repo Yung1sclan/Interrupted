@@ -14,10 +14,18 @@ fn main() {
         .max()
         .expect("Windows SDK required");
     let res = PathBuf::from(env::var_os("OUT_DIR").unwrap()).join("hush.res");
+    let mut input = PathBuf::from("hush.rc");
+    if env::var_os("CARGO_FEATURE_BUNDLED").is_some() {
+        println!("cargo:rerun-if-changed=target/runtime.cab");
+        let mut source = std::fs::read_to_string(&input).unwrap();
+        source.push_str("\n101 RCDATA \"target/runtime.cab\"\n");
+        input = res.with_extension("rc");
+        std::fs::write(&input, source).unwrap();
+    }
     assert!(Command::new(rc)
         .args(["/nologo", "/fo"])
         .arg(&res)
-        .arg("hush.rc")
+        .arg(input)
         .status()
         .unwrap()
         .success());

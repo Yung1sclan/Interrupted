@@ -139,7 +139,7 @@ function insert(record,buffer){
  try{await writeRecord(record,true);stop(card);selected.delete(id);cards.delete(id);el.remove();refresh()}
  catch{toast('Could not remove this sound.')}
  }
- const next=[...document.querySelectorAll('.title')].find(t=>compare.compare(t.textContent,name)>0)
+ const next=[...document.querySelectorAll('.title')].find(t=>compare.compare(t.textContent.toLowerCase(),name.toLowerCase())>0)
  $('#grid').insertBefore(el,next?.closest('.card')||$('#add'))
  if(buffer){card.pending=Promise.resolve(buffer);draw(card,buffer)}
  return card

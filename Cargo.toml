@@ -6,9 +6,10 @@ edition = "2021"
 wry = "0.53"
 tao = "0.34"
 [target.'cfg(windows)'.dependencies]
-windows-sys = { version = "0.61.2", features = ["Win32_UI_WindowsAndMessaging", "Win32_UI_Shell"] }
+windows-sys = { version = "0.61.2", features = ["Win32_UI_WindowsAndMessaging", "Win32_UI_Shell", "Win32_System_LibraryLoader"] }
 [profile.release]
 strip = true
 
 [features]
 smoke = []
+bundled = []
