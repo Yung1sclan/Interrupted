@@ -1,37 +1,55 @@
-# Hushpop
+<h1 align="center">Hushpop</h1>
 
-Hushpop plays your own sound clips at random during stretches of silence. Set up a one-hour session, leave it running in the background, and let each sound roll independently.
+<p align="center">An hour of silence, occasionally interrupted by your own sounds.</p>
 
-## Download
+<p align="center">
+  <a href="https://github.com/Yung1sclan/Hushpop/releases/latest/download/Hushpop.exe"><img src="docs/download.svg" width="312" alt="Download the latest Hushpop.exe for Windows x64"></a>
+</p>
 
-From **Releases**, download **Hushpop.exe** for Windows x64. Open it directly. Hushpop uses Microsoft Edge WebView2 and offers to open the Microsoft download page if the runtime is missing. Once installed, the app works offline.
+<p align="center">
+  <a href="https://github.com/Yung1sclan/Hushpop/releases/latest">Release notes</a> &nbsp; · &nbsp;
+  <a href="#quick-start">Quick start</a> &nbsp; · &nbsp;
+  <a href="#build-from-source">Build from source</a>
+</p>
 
-## Start a session
+![Hushpop showing seven example sounds, four selected, with a one-hour session and 2/10 odds every 15 seconds](docs/hushpop.jpg)
 
-1. Click **Add sound**, choose an audio file, and give it a display name. The filename is suggested automatically.
-2. Select any number of cards. Use the round play buttons to preview clips.
-3. Choose the duration, odds, and roll interval, then click **Start session**. Leave the window open or minimized.
+*The screenshot shows an example library. Hushpop starts empty so you can choose your own clips.*
 
-Each selected sound gets its own roll every 1–60 seconds. At **2/10** odds, each roll has a 20% chance of playing that clip. With two sounds and a 10-second interval, the rolls are five seconds apart. Changing the selection redistributes the rolls.
+## Quick start
 
-Different sounds can overlap. Repeated rolls stack copies of clips shorter than five seconds. Longer clips and clips exactly five seconds long restart. The stop button on a card stops all copies of that sound.
+1. **Open [Hushpop.exe](https://github.com/Yung1sclan/Hushpop/releases/latest/download/Hushpop.exe)** on 64-bit Windows. You can skip the source archive and `package.ps1`. If Microsoft Edge WebView2 is missing, Hushpop offers to open the [runtime download page](https://developer.microsoft.com/en-us/microsoft-edge/webview2/).
+2. **Add your sounds.** Click **Add sound**, choose an audio file, and give it a name. Use the play button on any card to preview it.
+3. **Start a session.** Select one or more cards, choose your settings, and click **Start session**. You can minimize the window while it plays.
 
-## Local data
+## How often will I hear a sound?
 
-The library starts empty. Imported files are copied into the WebView2 profile under `%LOCALAPPDATA%\Hushpop`. Removing a sound leaves the original file untouched. Sharing the executable keeps your library private.
+Each selected sound gets its own chance to play. For example, with two sounds and a 10-second roll interval, Hushpop checks one sound at five seconds and the other at ten seconds. Each sound gets another chance every ten seconds.
+
+| Setting | What it controls |
+| --- | --- |
+| **Duration** | Run for 30 seconds to 2 hours, or choose **Endless**. |
+| **Odds** | The chance that a sound plays on its turn. **2/10** means 20% each time. |
+| **Roll interval** | How often each sound gets a turn, from 1 to 60 seconds. |
+
+Different sounds can overlap. If a clip plays again before it ends, clips under five seconds stack. Clips lasting five seconds or more restart. The stop button on a card silences every copy of that sound.
+
+## Your library
+
+Hushpop works offline. It stores copies of your imports in `%LOCALAPPDATA%\Hushpop`. Removing a sound leaves the original file untouched. Sharing the executable keeps your library private.
 
 ## Build from source
 
-Use Rust stable x64 MSVC with Visual Studio C++ build tools and the Windows SDK. From the project directory in PowerShell, run
+Only developers building a new executable need `package.ps1`. Install Rust stable for x64 MSVC, the Visual Studio C++ build tools, and the Windows SDK. From the project directory, run the following in PowerShell.
 
 ```powershell
 .\package.ps1
 ```
 
-The script builds `dist/Hushpop.exe` with the Visual C++ runtime linked statically and prints the SHA-256 checksum.
+The script creates `dist/Hushpop.exe` and prints its SHA-256 checksum.
 
-For a muted test with an isolated profile, run `cargo run --release --features smoke` and check `target/smoke.txt` for `RESULT PASS`. Use the packaging script for release builds.
+For a muted playback test with an isolated profile, run `cargo run --release --features smoke` and check `target/smoke.txt` for `RESULT PASS`.
 
-## Fonts
+## Credits
 
-Hushpop includes [Inter](fonts/LICENSE) and [HK Grotesk](fonts/HKGrotesk-OFL.txt) under the SIL Open Font License.
+Hushpop uses [Inter](fonts/LICENSE) and [HK Grotesk](fonts/HKGrotesk-OFL.txt) under the SIL Open Font License.
