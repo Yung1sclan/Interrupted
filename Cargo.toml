@@ -1,0 +1,13 @@
+[package]
+name = "Hushpop"
+version = "0.1.0"
+edition = "2021"
+[dependencies]
+wry = "0.53"
+tao = "0.34"
+windows-sys = { version = "0.61.2", features = ["Win32_UI_WindowsAndMessaging", "Win32_UI_Shell"] }
+[profile.release]
+strip = true
+
+[features]
+smoke = []

@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hushpop</title>
+<style>
+@font-face{font-family:Inter;src:url(/inter);font-weight:100 900}
+@font-face{font-family:"HK Grotesk";src:url(/hk);font-weight:100 900}
+:root{color-scheme:dark;--lime:#bcfa72;--bg:#191a1b;--panel:#222425;--edge:#383b3d;--soft:#a9adae;--white:#f5f6f6;--large:Inter,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--white);font:15px "HK Grotesk",sans-serif}
+button,input,select{color:inherit;font:inherit;accent-color:var(--lime)}
+button,select{cursor:pointer}
+button,.row,nav,.heading,.fields,label span,footer{display:flex;align-items:center;gap:10px}
+button{border:0;background:none;justify-content:center;padding:0;transition:background .15s,color .15s,border-color .15s}
+button:disabled{opacity:.43;cursor:default}
+button:enabled:hover{color:var(--lime)}
+:focus-visible{outline:2px solid var(--lime);outline-offset:3px}
+svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.wrap{max-width:1290px;width:91%;margin:auto}
+nav,.heading{justify-content:space-between}
+header{border-bottom:1px solid #ffffff12}
+nav{height:78px}
+.brand{font:680 24px var(--large);letter-spacing:-1px}
+.logo{width:34px;height:34px;background:var(--lime);border-radius:10px;display:grid;place-items:center;color:#171a16}
+.logo svg{width:23px;height:23px;stroke-width:2.35}
+#volume{width:114px;height:4px;margin:0 3px}
+#level{font-variant-numeric:tabular-nums;min-width:38px;text-align:right;color:var(--soft)}
+.heading{margin:42px 0 26px;flex-wrap:wrap}
+h1,h2{font-family:var(--large);font-weight:600;margin:0;letter-spacing:-.045em}
+h1{font-size:36px}h2{font-size:26px}
+#total{color:var(--soft);margin-top:7px}
+.actions{gap:18px}
+.actions button+button{border-left:1px solid var(--edge);padding-left:18px}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px;padding-bottom:180px}
+.card,#add{position:relative;border-radius:16px;height:159px;border:1px solid #414445;background:var(--panel)}
+#add{flex-direction:column;border:1.5px dashed #a6d773;background:#b9fc7105;color:var(--lime);font:550 17px var(--large);letter-spacing:-.5px;gap:13px}
+#add:hover{background:#b9fc7110;border-color:var(--lime)}
+#add svg{width:36px;height:36px;background:#bcfa7214;padding:7px;border-radius:50%}
+.card{display:flex;flex-direction:column;justify-content:space-between;padding:18px;gap:10px}
+.card:has([aria-pressed=true]){border-color:var(--lime);background:#242923}
+.pick{justify-content:flex-start;min-width:0;padding-right:22px}
+.pick:after{content:"";position:absolute;inset:0;border-radius:16px}
+.box{display:grid;place-items:center;border:1.5px solid #838688;border-radius:5px;width:19px;height:19px;flex:none;color:transparent}
+.box svg{width:15px;stroke-width:3}
+[aria-pressed=true] .box{color:#161a13;background:var(--lime);border-color:var(--lime)}
+.title{font:560 17px var(--large);letter-spacing:-.45px}
+.title,#filename{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.remove,.play{position:relative;color:var(--soft)}
+.remove{position:absolute;top:15px;right:11px;width:28px;height:28px}
+.remove svg{width:17px}
+.play{background:#ffffff10;color:white;width:35px;height:35px;border-radius:50%}
+.play svg{width:16px}
+.playing .play,.play:hover:enabled{background:var(--lime);color:#161a13}
+.wave{width:100%;height:36px;pointer-events:none;color:#65696b}
+[aria-pressed=true]~.wave,.playing .wave{color:var(--lime)}
+.info{justify-content:space-between;color:var(--soft);font-size:14px}
+.dock{position:fixed;bottom:0;left:0;right:0;padding:18px 0 24px;background:linear-gradient(transparent,var(--bg) 85%);pointer-events:none}
+footer{pointer-events:auto;background:#242627;border:1px solid var(--edge);border-radius:20px;box-shadow:0 15px 48px #0004;padding:22px 24px;justify-content:space-between;gap:24px}
+.summary{min-width:112px}
+small,label span{color:var(--soft);font-size:14px;gap:6px}
+#count{font:570 20px var(--large);letter-spacing:-.7px;margin-top:6px;font-variant-numeric:tabular-nums}
+.fields{flex:1;justify-content:center;gap:14px}
+.fields label{max-width:174px;flex:1;min-width:105px}
+label svg{width:16px;height:16px}
+.fields label>div{position:relative;margin-top:7px}
+.fields div svg{position:absolute;right:10px;top:12px;pointer-events:none}
+select,#name,.file{width:100%;appearance:none;border:1px solid #444749;border-radius:10px;background:#1b1d1e;padding:10px 12px;height:42px}
+select{padding-right:29px}
+select:hover,.file:hover{border-color:var(--lime)}
+.primary{background:var(--lime);color:#161914;padding:0 22px;height:50px;border-radius:12px;font:620 16px var(--large);letter-spacing:-.4px}
+.primary:enabled:hover{background:#cdfc95;color:#111}
+.primary svg{width:17px}
+dialog{width:min(422px,91%);padding:28px;border-radius:20px;border:1px solid #454748;background:var(--panel);color:var(--white);box-shadow:0 28px 90px #0007}
+dialog::backdrop{background:#07080ac9;backdrop-filter:blur(5px)}
+dialog[open],dialog[open]::backdrop{animation:fade .14s ease-out}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+dialog .row{justify-content:space-between}
+dialog label,dialog .caption{display:block;margin:24px 0 8px;color:var(--soft)}
+.file{height:56px;justify-content:flex-start;gap:10px}
+.file svg,#change{color:var(--lime)}
+#change{margin-left:auto}
+#save{width:100%;margin-top:24px;height:45px}
+#error{color:#ffb69f;margin-top:10px}
+#toast{position:fixed;bottom:165px;background:#353837;padding:12px 22px;left:50%;transform:translateX(-50%);border-radius:10px}
+[hidden]{display:none!important}
+@media(max-width:940px){footer{gap:12px;padding:16px}.fields{gap:8px}.summary{min-width:90px}.primary{padding:0 13px}}
+@media(max-width:790px){footer{display:grid;grid-template-columns:1fr auto}.fields{grid-area:1/1/2/3}.fields label{max-width:none}.dock{padding-bottom:12px}#grid{padding-bottom:220px;grid-template-columns:repeat(2,minmax(0,1fr))}.heading{margin-top:24px}#toast{bottom:206px}}
+@media(max-width:540px){#volume{width:62px}.brand{font-size:20px}#grid{gap:10px}.card{padding:12px}.remove{top:9px;right:5px}.title{font-size:15px}.fields label{min-width:0}select{padding-left:6px;font-size:14px;padding-right:18px}.fields div svg{right:3px}footer{padding:12px}label span{font-size:13px}.actions{gap:10px}.actions button+button{padding-left:10px}h1{font-size:28px}}
+</style>
+</head>
+<body>
+<header><nav class="wrap">
+<div class="row brand"><span class="logo" data-icon="summary"></span>Hushpop</div>
+<div class="row"><button id="mute"></button><input id="volume" aria-label="Volume" type="range"><span id="level"></span></div>
+</nav></header>
+<main class="wrap">
+<div class="heading"><div><h1>Sound library</h1><div id="total">0 sounds</div></div>
+<div class="row actions"><button id="all" disabled>Select all</button><button id="clear" disabled>Clear selection</button></div></div>
+<div id="grid"><button id="add" data-icon="add" disabled>Add sound</button></div>
+</main>
+<div class="dock"><footer class="wrap">
+<div class="summary"><small id="status">Selected</small><div id="count">0 sounds</div></div>
+<div class="fields">
+<label><span data-icon="time">Duration</span><div data-icon="down"><select id="time"><option value="30">30 seconds</option><option value="300">5 minutes</option><option value="900">15 minutes</option><option value="1800">30 minutes</option><option value="3600" selected>1 hour</option><option value="7200">2 hours</option><option value="0">Endless</option></select></div></label>
+<label title="Chance per sound on each roll"><span data-icon="odds">Odds</span><div data-icon="down"><select id="odds"></select></div></label>
+<label title="How often each sound rolls"><span data-icon="dice">Roll interval</span><div data-icon="down"><select id="interval"></select></div></label>
+</div>
+<button class="primary" id="start" disabled>Start session</button>
+</footer></div>
+<dialog id="modal" aria-labelledby="heading">
+<form id="importer">
+<div class="row"><h2 id="heading">Add sound</h2><button type="button" id="cancel" data-icon="close" aria-label="Close"></button></div>
+<label for="name">Sound name</label><input autofocus id="name" placeholder="Enter a name" maxlength="90" autocomplete="off">
+<div class="caption">Audio file</div>
+<button type="button" class="file" id="browse" data-icon="folder"><span id="filename">Choose a file</span><span id="change" hidden>Change?</span></button>
+<input type="file" id="file" accept="audio/*,.wav,.mp3,.ogg,.flac,.m4a" hidden>
+<div id="error" role="alert"></div>
+<button class="primary" id="save" disabled>Add sound</button>
+</form></dialog>
+<div id="toast" role="status" hidden></div>
+<script src="/app.js"></script>
+</body></html>
