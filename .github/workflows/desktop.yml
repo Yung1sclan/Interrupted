@@ -22,8 +22,8 @@ jobs:
           persist-credentials: false
       - if: runner.os == 'Linux'
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev xvfb pulseaudio gstreamer1.0-plugins-good
+          sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=15 update -qq
+          sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=15 install --no-install-recommends -y xauth gstreamer1.0-pulseaudio libwebkit2gtk-4.1-dev libgtk-3-dev xvfb pulseaudio gstreamer1.0-plugins-good
       - if: runner.os == 'macOS'
         run: rustup target add x86_64-apple-darwin aarch64-apple-darwin
       - uses: actions/cache@v4
@@ -36,6 +36,13 @@ jobs:
           key: desktop-${{ runner.os }}-${{ hashFiles('Cargo.lock') }}-${{ github.sha }}
           restore-keys: desktop-${{ runner.os }}-${{ hashFiles('Cargo.lock') }}-
       - run: bash packaging/desktop.sh
+      - name: Check installed Linux package
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get install -y ./dist/Hushpop-Linux-amd64.deb
+          cmp target/release/Hushpop /usr/bin/hushpop
+          ldd /usr/bin/hushpop | tee target/dependencies.txt
+          ! grep -q 'not found' target/dependencies.txt
       - name: Test playback and persistence
         shell: bash
         run: |
