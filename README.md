@@ -7,6 +7,9 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/Yung1sclan/Hushpop/releases/latest/download/Hushpop-Lite.exe">Windows Lite</a> &nbsp; · &nbsp;
+  <a href="https://github.com/Yung1sclan/Hushpop/releases/latest/download/Hushpop-macOS-universal.zip">macOS</a> &nbsp; · &nbsp;
+  <a href="https://github.com/Yung1sclan/Hushpop/releases/latest/download/Hushpop-Linux-amd64.deb">Linux</a> &nbsp; · &nbsp;
   <a href="https://github.com/Yung1sclan/Hushpop/releases/latest">Release notes</a> &nbsp; · &nbsp;
   <a href="#quick-start">Quick start</a> &nbsp; · &nbsp;
   <a href="#build-from-source">Build from source</a>
@@ -16,9 +19,20 @@
 
 *The screenshot shows an example library. Hushpop starts empty so you can choose your own clips.*
 
+## Downloads
+
+| Platform | Download | Getting started |
+| --- | --- | --- |
+| Windows x64 | [Hushpop.exe](https://github.com/Yung1sclan/Hushpop/releases/latest/download/Hushpop.exe) · 418 MiB | Open the EXE. WebView2 is included. |
+| Windows x64 with WebView2 | [Hushpop Lite](https://github.com/Yung1sclan/Hushpop/releases/latest/download/Hushpop-Lite.exe) · 1.1 MiB | Same app, smaller download. Uses the installed runtime. |
+| macOS 13+ | [Universal ZIP](https://github.com/Yung1sclan/Hushpop/releases/latest/download/Hushpop-macOS-universal.zip) | Unzip and move Hushpop to Applications. Supports Apple silicon and Intel. This build is ad-hoc signed and has no Apple notarization, so macOS may block launch. |
+| Ubuntu 24.04 x64 | [Linux package](https://github.com/Yung1sclan/Hushpop/releases/latest/download/Hushpop-Linux-amd64.deb) | Open with your package manager or run `sudo apt install ./Hushpop-Linux-amd64.deb` from the download folder. APT installs WebKitGTK and audio dependencies. |
+
+On Windows, Hushpop prefers the installed WebView2 runtime. If it's missing, the full EXE extracts a private copy under `%LOCALAPPDATA%\HushpopRuntime` on first use. Allow about 1.5 GB of free space for extraction. The bundled runtime is updated through new Hushpop releases.
+
 ## Quick start
 
-1. **Open [Hushpop.exe](https://github.com/Yung1sclan/Hushpop/releases/latest/download/Hushpop.exe)** on 64-bit Windows. You can skip the source archive and `package.ps1`. If Microsoft Edge WebView2 is missing, Hushpop offers to open the [runtime download page](https://developer.microsoft.com/en-us/microsoft-edge/webview2/).
+1. **Open Hushpop** using the download for your platform. No build scripts or source files are required.
 2. **Add your sounds.** Click **Add sound**, choose an audio file, and give it a name. Use the play button on any card to preview it.
 3. **Start a session.** Select one or more cards, choose your settings, and click **Start session**. You can minimize the window while it plays.
 
@@ -36,7 +50,7 @@ Different sounds can overlap. If a clip plays again before it ends, clips under 
 
 ## Your library
 
-Hushpop works offline. It stores copies of your imports in `%LOCALAPPDATA%\Hushpop`. Removing a sound leaves the original file untouched. Sharing the executable keeps your library private.
+Hushpop works offline. It stores copies of your imports in a local app profile. On Windows this is `%LOCALAPPDATA%\Hushpop`. Removing a sound leaves the original file untouched. Sharing the executable keeps your library private.
 
 ## Build from source
 
@@ -46,7 +60,9 @@ Only developers building a new executable need `package.ps1`. Install Rust stabl
 .\package.ps1
 ```
 
-The script creates `dist/Hushpop.exe` and prints its SHA-256 checksum.
+The script builds both Windows downloads in `dist`. It checks the Microsoft signature and SHA-256 of the fixed WebView2 archive before embedding it. Use `.\package.ps1 -LiteOnly` to skip the runtime download.
+
+For macOS and Linux, run `bash packaging/desktop.sh` on the target operating system. The [build workflow](.github/workflows/desktop.yml) lists the required Rust targets and system packages.
 
 For a muted playback test with an isolated profile, run `cargo run --release --features smoke` and check `target/smoke.txt` for `RESULT PASS`.
 
